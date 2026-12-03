@@ -1,5 +1,6 @@
 from flask import Flask, request, render_template
 import random  # ランダムデータ作成のためのライブラリ
+from datetime import datetime  # ファイル先頭のimport群に追加してください
 
 app = Flask(__name__)
 
@@ -87,6 +88,56 @@ def janken_play():
                            cpu=cpu,
                            is_win=is_win)
 
+# 4. 占いアプリの入力フォーム
+@app.route('/uranai')
+def uranai():
+    return render_template('uranai_form.html')
+
+
+@app.route('/uranai/play', methods=["POST"])
+def uranai_play():
+    name = request.form.get("name", "").strip()
+    birthday_str = request.form.get("birthday", "").strip()
+
+    # 最初に変数を初期化しておく（UnboundLocalError防止）
+    uranai_rank = 1
+    result_message = "入力不備で占えませんでした"
+    is_valid = True
+    birth_int = 0
+
+    # 入力不備チェック
+    if not name or not birthday_str:
+        is_valid = False
+    else:
+        try:
+            birth_date = datetime.strptime(birthday_str, "%Y-%m-%d")
+            birth_int = int(birth_date.strftime("%Y%m%d"))
+        except ValueError:
+            is_valid = False
+
+    # 入力が正しい場合のみ計算を実行して上書きする
+    if is_valid:
+        today_int = int(datetime.now().strftime("%Y%m%d"))
+        results_table = [5, 1, 3, 2, 4]
+        diff = abs(today_int - birth_int)
+        index = (diff * len(name)) % 5
+        uranai_rank = results_table[index]
+
+        messages = {
+            5: "大吉！運が巡ってくるいい一日になるでしょう。宝くじを買ってみたら当たるかも。",
+            4: "中吉！ぼちぼちいい一日になるでしょう。何かラッキーなことが起きたり起きなかったりするかも。",
+            3: "吉！普通の平穏な一日になるでしょう。普通に過ごしておくが吉。",
+            2: "小吉！なんとも言えない一日になるでしょう。行動するときは慎重に。",
+            1: "末吉！まあ、そんなときもあります。休むが吉。"
+        }
+        result_message = messages[uranai_rank]
+
+    display_name = name if name else "ゲスト"
+
+    return render_template('uranai_play.html',
+                           name=display_name,
+                           uranai_rank=uranai_rank,
+                           result_message=result_message)
 
 if __name__ == '__main__':
     # portは適宜書き換えてください
