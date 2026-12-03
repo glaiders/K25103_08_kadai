@@ -9,10 +9,13 @@
 <body>
   <main>
     <h1>占い結果</h1>
-    <p>{{ name }}さんの運勢</p>
-    <h2>運勢ランク: {{ uranai_rank }}</h2>
-    <p>{{ result_message }}</p>
-    <button type="button" onclick="window.history.back(); return false;">戻る</button>
+    <p class="user-name">{{ name }} さんの今日の運勢</p>
+    <div class="rank-box">
+      <h2 class="rank-title rank-{{ uranai_rank }}">運勢ランク: {{ uranai_rank }} / 5</h2>
+    </div>
+    <p class="result-message">{{ result_message }}</p>
+    <button type="button" class="back-btn" onclick="window.history.back(); return false;">もう一度占う</button>
+    <a href="/" class="top-link">トップページへ戻る</a>
   </main>
 </body>
 </html>
