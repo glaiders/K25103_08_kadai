@@ -1,5 +1,6 @@
 from flask import Flask, request, render_template
 import random  # ランダムデータ作成のためのライブラリ
+from datetime import datetime  # ファイル先頭のimport群に追加してください
 
 app = Flask(__name__)
 
@@ -93,18 +94,35 @@ def uranai():
     return render_template('uranai_form.html')
 
 
-# 5. 占いデータ送信先と結果表示画面（1段階目：ルーティング確認用の仮実装）
+# 5. 占いデータ送信先と結果表示画面（2段階目：計算ロジックの実装）
 @app.route('/uranai/play', methods=["POST"])
 def uranai_play():
     name = request.form.get("name", "").strip()
-    birthday = request.form.get("birthday", "")
+    birthday_str = request.form.get("birthday", "")
 
-    # 仮の結果データ（2段階目で計算ロジックとバリデーションを実装）
-    uranai_rank = 3
-    result_message = "ルーティングテスト中（入力された生年月日: {}）".format(birthday)
+    # 現在日付と生年月日を yyyyMMdd 形式の整数に変換
+    today_int = int(datetime.now().strftime("%Y%m%d"))
+    birth_date = datetime.strptime(birthday_str, "%Y-%m-%d")
+    birth_int = int(birth_date.strftime("%Y%m%d"))
+
+    # 計算式による占いランク（1〜5）の算出
+    results_table = [5, 1, 3, 2, 4]
+    diff = abs(today_int - birth_int)
+    index = (diff * len(name)) % 5
+    uranai_rank = results_table[index]
+
+    # 1〜5の各段階に応じたメッセージ
+    messages = {
+        5: "大吉！運が巡ってくるいい一日になるでしょう。宝くじを買ってみたら当たるかも。",
+        4: "中吉！ぼちぼちいい一日になるでしょう。何かラッキーなことが起きたり起きなかったりするかも。",
+        3: "吉！普通の平穏な一日になるでしょう。普通に過ごしておくが吉。",
+        2: "小吉！なんとも言えない一日になるでしょう。行動するときは慎重に。",
+        1: "末吉！まあ、そんなときもあります。休むが吉。"
+    }
+    result_message = messages[uranai_rank]
 
     return render_template('uranai_play.html',
-                           name=name if name else "ゲスト",
+                           name=name,
                            uranai_rank=uranai_rank,
                            result_message=result_message)
 
