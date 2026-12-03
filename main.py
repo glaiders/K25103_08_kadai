@@ -87,6 +87,26 @@ def janken_play():
                            cpu=cpu,
                            is_win=is_win)
 
+# 4. 占いアプリの入力フォーム
+@app.route('/uranai')
+def uranai():
+    return render_template('uranai_form.html')
+
+
+# 5. 占いデータ送信先と結果表示画面（1段階目：ルーティング確認用の仮実装）
+@app.route('/uranai/play', methods=["POST"])
+def uranai_play():
+    name = request.form.get("name", "").strip()
+    birthday = request.form.get("birthday", "")
+
+    # 仮の結果データ（2段階目で計算ロジックとバリデーションを実装）
+    uranai_rank = 3
+    result_message = "ルーティングテスト中（入力された生年月日: {}）".format(birthday)
+
+    return render_template('uranai_play.html',
+                           name=name if name else "ゲスト",
+                           uranai_rank=uranai_rank,
+                           result_message=result_message)
 
 if __name__ == '__main__':
     # portは適宜書き換えてください
