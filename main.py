@@ -1,7 +1,8 @@
 from flask import Flask, request, render_template
-import random # ランダムデータ作成のためのライブラリ
+import random  # ランダムデータ作成のためのライブラリ
 
 app = Flask(__name__)
+
 
 # 1. プロジェクトのトップ（じゃんけんアプリや、課題のアプリへのリンクを配置するだけ）
 @app.route('/')
@@ -19,19 +20,36 @@ def janken():
 # 3. じゃんけんデータ送信先とじゃんけん結果表示画面
 @app.route('/janken/play', methods=["POST"])
 def janken_play():
-    
     # <input type="text" id="your_name" name="name">
     name = request.form.get("name")
     if not name:
         name = "名無しさん"
-    
+
     # <input type="radio" id="hand_rock" value="rock" name="hand">
     # <input type="radio" id="hand_scissor" value="scissor" name="hand">
     # <input type="radio" id="hand_paper" value="paper" name="hand">
     hand = request.form.get("hand", None)
 
-    # リストの中からランダムに選ぶ
-    cpu = random.choice(["rock", "scissor", "paper"])
+    # <input type="checkbox" id="is_entertainment" name="is_entertainment" value="on">
+    is_entertainment = bool(request.form.get("is_entertainment"))
+
+    if is_entertainment:
+        # 接待モードON：未選択（後出し）の場合はグーを出したことにする
+        if hand is None:
+            hand = "rock"
+
+        # プレイヤーの手に対して必ず負ける手をCPUに設定する
+        if hand == "rock":
+            cpu = "scissor"
+        elif hand == "scissor":
+            cpu = "paper"
+        elif hand == "paper":
+            cpu = "rock"
+        else:
+            cpu = "scissor"
+    else:
+        # 通常モード：リストの中からランダムに選ぶ
+        cpu = random.choice(["rock", "scissor", "paper"])
 
     # じゃんけん処理
     if hand == cpu:
